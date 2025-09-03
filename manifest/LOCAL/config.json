@@ -1,0 +1,14 @@
+{
+  "backendUrl": "localhost",
+  "env": "LOCAL",
+  "database": {
+    "username": "blog_user",
+    "password": "blog_password",
+    "host": "postgres",
+    "port": "5432",
+    "databaseName": "blog_db",
+    "maxConn": 100,
+    "connTimeout": 10
+  },
+  "show_logs": true
+}

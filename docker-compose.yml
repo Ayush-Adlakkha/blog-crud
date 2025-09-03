@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: blog_postgres
+    environment:
+      POSTGRES_DB: blog_db
+      POSTGRES_USER: blog_user
+      POSTGRES_PASSWORD: blog_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - blog_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blog_user -d blog_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  blog-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: blog_api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENV=LOCAL
+    volumes:
+      - ./manifest:/app/manifest
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - blog_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  blog_network:
+    driver: bridge
